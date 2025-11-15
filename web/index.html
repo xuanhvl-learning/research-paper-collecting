@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper Collection Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .papers-list {
+            margin-top: 20px;
+        }
+
+        .paper-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .paper-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .paper-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .paper-title a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .paper-title a:hover {
+            text-decoration: underline;
+        }
+
+        .paper-meta {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .paper-meta strong {
+            color: #333;
+        }
+
+        .paper-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .tag.source {
+            background: #667eea;
+            color: white;
+        }
+
+        .tag.area {
+            background: #764ba2;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            padding: 15px;
+            border-radius: 5px;
+            color: #c00;
+            margin-bottom: 20px;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #999;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Research Paper Collection</h1>
+            <p class="subtitle">Automated collection from CrossRef, PubMed & arXiv</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-papers">-</div>
+                <div class="stat-label">Total Papers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-areas">-</div>
+                <div class="stat-label">Research Areas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-sources">-</div>
+                <div class="stat-label">Data Sources</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="area-filter">Research Area</label>
+                    <select id="area-filter">
+                        <option value="">All Areas</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="source-filter">Source</label>
+                    <select id="source-filter">
+                        <option value="">All Sources</option>
+                        <option value="CrossRef">CrossRef</option>
+                        <option value="PubMed">PubMed</option>
+                        <option value="arXiv">arXiv</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="search">Search</label>
+                    <input type="text" id="search" placeholder="Search by title or authors...">
+                </div>
+            </div>
+
+            <div id="error-message" class="error" style="display:none;"></div>
+            <div id="loading" class="loading">Loading papers...</div>
+            <div id="papers-list" class="papers-list"></div>
+            <div id="last-updated" class="last-updated"></div>
+        </div>
+    </div>
+
+    <script>
+        let allPapers = [];
+        let filteredPapers = [];
+
+        // Load data
+        async function loadData() {
+            try {
+                const response = await fetch('../data/latest.json');
+                if (!response.ok) {
+                    throw new Error('Failed to load data');
+                }
+
+                const data = await response.json();
+                allPapers = data.papers || [];
+
+                // Update stats
+                document.getElementById('total-papers').textContent = data.total_papers || 0;
+                document.getElementById('total-areas').textContent = Object.keys(data.by_area || {}).length;
+
+                const sources = new Set(allPapers.map(p => p.source));
+                document.getElementById('total-sources').textContent = sources.size;
+
+                // Update last updated
+                const lastUpdated = new Date(data.last_updated).toLocaleString();
+                document.getElementById('last-updated').textContent = `Last updated: ${lastUpdated}`;
+
+                // Populate area filter
+                const areaFilter = document.getElementById('area-filter');
+                const areas = [...new Set(allPapers.map(p => p.research_area))].sort();
+                areas.forEach(area => {
+                    const option = document.createElement('option');
+                    option.value = area;
+                    option.textContent = area;
+                    areaFilter.appendChild(option);
+                });
+
+                // Display papers
+                filteredPapers = allPapers;
+                displayPapers();
+
+                document.getElementById('loading').style.display = 'none';
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error-message').style.display = 'block';
+                document.getElementById('error-message').textContent =
+                    'Failed to load data. Make sure the collector has run at least once.';
+            }
+        }
+
+        // Display papers
+        function displayPapers() {
+            const container = document.getElementById('papers-list');
+            container.innerHTML = '';
+
+            if (filteredPapers.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">No papers found.</p>';
+                return;
+            }
+
+            filteredPapers.forEach(paper => {
+                const item = document.createElement('div');
+                item.className = 'paper-item';
+
+                const title = paper.url ?
+                    `<a href="${paper.url}" target="_blank">${paper.title}</a>` :
+                    paper.title;
+
+                item.innerHTML = `
+                    <div class="paper-title">${title}</div>
+                    <div class="paper-meta">
+                        <strong>Authors:</strong> ${paper.authors.slice(0, 3).join(', ')}${paper.authors.length > 3 ? ' et al.' : ''}
+                    </div>
+                    <div class="paper-meta">
+                        <strong>Journal:</strong> ${paper.journal}
+                        ${paper.year ? `(${paper.year})` : ''}
+                    </div>
+                    ${paper.citations ? `<div class="paper-meta"><strong>Citations:</strong> ${paper.citations}</div>` : ''}
+                    <div class="paper-tags">
+                        <span class="tag source">${paper.source}</span>
+                        <span class="tag area">${paper.research_area}</span>
+                        ${paper.keywords.slice(0, 3).map(k => `<span class="tag">${k}</span>`).join('')}
+                    </div>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        // Filter papers
+        function filterPapers() {
+            const areaFilter = document.getElementById('area-filter').value;
+            const sourceFilter = document.getElementById('source-filter').value;
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+
+            filteredPapers = allPapers.filter(paper => {
+                const matchArea = !areaFilter || paper.research_area === areaFilter;
+                const matchSource = !sourceFilter || paper.source === sourceFilter;
+                const matchSearch = !searchTerm ||
+                    paper.title.toLowerCase().includes(searchTerm) ||
+                    paper.authors.some(a => a.toLowerCase().includes(searchTerm));
+
+                return matchArea && matchSource && matchSearch;
+            });
+
+            displayPapers();
+        }
+
+        // Event listeners
+        document.getElementById('area-filter').addEventListener('change', filterPapers);
+        document.getElementById('source-filter').addEventListener('change', filterPapers);
+        document.getElementById('search').addEventListener('input', filterPapers);
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>

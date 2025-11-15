@@ -1,0 +1,74 @@
+{
+  "research_areas": [
+    {
+      "name": "Behavioral Science",
+      "keywords": [
+        "behavioral science",
+        "decision making",
+        "cognitive psychology",
+        "behavioral psychology"
+      ]
+    },
+    {
+      "name": "Behavioral Economics",
+      "keywords": [
+        "behavioral economics",
+        "nudge theory",
+        "choice architecture",
+        "prospect theory"
+      ]
+    },
+    {
+      "name": "Consumer Research",
+      "keywords": [
+        "consumer behavior",
+        "consumer psychology",
+        "marketing research",
+        "consumer decision making"
+      ]
+    },
+    {
+      "name": "Sensory Science",
+      "keywords": [
+        "sensory evaluation",
+        "taste perception",
+        "food preference",
+        "sensory analysis"
+      ]
+    },
+    {
+      "name": "Food Science",
+      "keywords": [
+        "food science",
+        "food technology",
+        "food quality",
+        "food chemistry"
+      ]
+    },
+    {
+      "name": "Market Research",
+      "keywords": [
+        "market research",
+        "market analysis",
+        "consumer insights",
+        "market segmentation"
+      ]
+    }
+  ],
+  "sources": [
+    "crossref",
+    "pubmed",
+    "arxiv"
+  ],
+  "max_results_per_keyword": 50,
+  "days_back": 7,
+  "schedule": {
+    "daily_run": "08:00",
+    "timezone": "UTC"
+  },
+  "output": {
+    "format": "json",
+    "generate_reports": true,
+    "deploy_dashboard": true
+  }
+}
